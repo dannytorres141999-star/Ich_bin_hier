@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Für dich, mein Schatz ❤️</title>
+    <style>
+        :root {
+            --bg-deep: #030108;
+            --card-bg: rgba(20, 12, 32, 0.8);
+            --accent: #ff4d6d;
+            --accent-warm: #ff8fa3;
+            --text-light: #fff0f3;
+        }
+
+        [data-theme="light"] {
+            --bg-deep: #a0d8ef;
+            --card-bg: rgba(255, 255, 255, 0.88);
+            --accent: #e63946;
+            --accent-warm: #d90429;
+            --text-dark: #1d3557;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-light);
+            font-family: 'Segoe UI', -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+            transition: background 1s ease;
+        }
+
+        [data-theme="light"] body {
+            color: var(--text-dark);
+        }
+
+        /* --- DECORACIÓN CELESTIAL GRANDE Y REPOSICIONADA --- */
+        .celestial-deco {
+            position: fixed;
+            top: 40px;
+            right: 60px; /* Más a la izquierda para evitar cortes en móviles */
+            font-size: 80px; /* 3 veces más grande (aprox) */
+            cursor: pointer;
+            z-index: 1000;
+            user-select: none;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.6));
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+        .celestial-deco:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        /* --- MODO OSCURO: ESTRELLAS --- */
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite ease-in-out;
+            z-index: 1;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.7); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+
+        .shooting-star {
+            position: absolute;
+            height: 2px;
+            z-index: 1;
+            opacity: 0;
+        }
+        .shoot-left {
+            background: linear-gradient(90deg, rgba(255,255,255,1), transparent);
+            animation: shoot-l var(--speed) infinite linear;
+        }
+        .shoot-right {
+            background: linear-gradient(-90deg, rgba(255,255,255,1), transparent);
+            animation: shoot-r var(--speed) infinite linear;
+        }
+        @keyframes shoot-l {
+            0% { transform: translateX(0) translateY(0) rotate(-35deg); opacity: 1; }
+            100% { transform: translateX(-700px) translateY(500px) rotate(-35deg); opacity: 0; }
+        }
+        @keyframes shoot-r {
+            0% { transform: translateX(0) translateY(0) rotate(35deg); opacity: 1; }
+            100% { transform: translateX(700px) translateY(500px) rotate(35deg); opacity: 0; }
+        }
+
+        /* --- MODO CLARO: MUCHAS NUBES LENTAS Y METEORITOS --- */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 100px;
+            z-index: 1;
+            filter: blur(8px);
+            animation: moveCloud linear infinite;
+            display: none;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+        [data-theme="light"] .cloud { display: block; }
+        [data-theme="light"] .star, [data-theme="light"] .shooting-star { display: none; }
+
+        @keyframes moveCloud {
+            from { transform: translateX(-300px); }
+            to { transform: translateX(115vw); }
+        }
+
+        .meteor {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: #ff4500;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ff4500, 0 0 20px #ff8700;
+            z-index: 1;
+            opacity: 0;
+            display: none;
+        }
+        [data-theme="light"] .meteor { display: block; animation: fallMeteor 3.5s infinite linear; }
+
+        @keyframes fallMeteor {
+            0% { transform: translateY(-50px) translateX(0); opacity: 1; }
+            100% { transform: translateY(105vh) translateX(-300px); opacity: 0; }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 77, 109, 0.3);
+            border-radius: 28px;
+            max-width: 600px;
+            width: 100%;
+            padding: 40px 25px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 30px rgba(255, 77, 109, 0.15);
+            backdrop-filter: blur(20px);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            transition: background 1s ease, border 1s ease;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: var(--accent-warm);
+            margin-bottom: 25px;
+            transition: color 1s;
+        }
+
+        .door-container {
+            position: relative;
+            cursor: pointer;
+            width: 100%;
+            margin: 0 auto;
+            transition: transform 0.3s;
+        }
+        .door-container:active { transform: scale(0.95); }
+        .door-container img {
+            width: 100%;
+            max-height: 450px;
+            object-fit: cover;
+            border-radius: 20px;
+            border: 3px solid var(--accent-warm);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .hint-text {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            margin-top: 20px;
+            font-style: italic;
+            line-height: 1.4;
+            transition: color 1s;
+        }
+        [data-theme="light"] .hint-text { color: var(--text-dark); }
+
+        #video-container { display: none; width: 100%; animation: fadeIn 1s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        video {
+            width: 100%;
+            border-radius: 20px;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 30px rgba(255, 77, 109, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            .celestial-deco {
+                font-size: 60px;
+                top: 20px;
+                right: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="celestial-deco" id="celestialDeco" onclick="handleThemeClick()" title="Modus">🌙</div>
+
+    <div class="card">
+        <h1 id="main-title">Hallo, mein Schatz ❤️</h1>
+
+        <div id="interactive-area">
+            <div class="door-container" id="door" onclick="handleDoorClick()">
+                <img src="JUNTOS.png" alt="Zusammen">
+                <p class="hint-text" id="status-text">Hast du keinen guten Tag? <br>Tippe 3-mal hier, ich habe eine Überraschung für dich... ✨</p>
+            </div>
+
+            <div id="video-container">
+                <video id="myVideo" controls>
+                    <source src="videoo.mp4" type="video/mp4">
+                </video>
+                <p class="hint-text" style="margin-top: 15px;">Ich bin immer bei dir. ❤️</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. LÓGICA DE TIEMPO AUTOMÁTICO ---
+        function updateThemeBasedOnTime() {
+            const now = new Date();
+            const hour = now.getHours();
+
+            // Día: 6:00 AM a 18:00 (6:00 PM)
+            if (hour >= 6 && hour < 18) {
+                setTheme('light');
+            } else {
+                setTheme('dark');
+            }
+        }
+
+        function setTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            const deco = document.getElementById('celestialDeco');
+            deco.innerText = theme === 'light' ? '☀️' : '🌙';
+        }
+
+        // --- 2. GENERAR ESTRELLAS MODO OSCURO (350 estrellas densas) ---
+        for (let i = 0; i < 350; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 2.5 + 0.5;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.setProperty('--duration', (1 + Math.random() * 3) + 's');
+            star.style.animationDelay = Math.random() * 5 + 's';
+            document.body.appendChild(star);
+        }
+
+        // --- 3. ESTRELLAS FUGACES FRECUENTES ---
+        function createShootingStar() {
+            if (document.body.getAttribute('data-theme') === 'light') return;
+            const shoot = document.createElement('div');
+            const side = Math.random() > 0.5 ? 'shoot-left' : 'shoot-right';
+            shoot.className = 'shooting-star ' + side;
+
+            if (side === 'shoot-left') {
+                shoot.style.top = (Math.random() * 60) + 'vh';
+                shoot.style.left = (60 + Math.random() * 40) + 'vw';
+            } else {
+                shoot.style.top = (Math.random() * 60) + 'vh';
+                shoot.style.left = (Math.random() * 40) + 'vw';
+            }
+
+            shoot.style.width = (120 + Math.random() * 180) + 'px';
+            shoot.style.setProperty('--speed', (1.5 + Math.random() * 2.5) + 's');
+
+            document.body.appendChild(shoot);
+            setTimeout(() => shoot.remove(), 4000);
+        }
+        setInterval(createShootingStar, 800);
+
+        // --- 4. MODO CLARO: MUCHAS NUBES LENTAS ---
+        for (let i = 0; i < 22; i++) { // Más nubes
+            const cloud = document.createElement('div');
+            cloud.className = 'cloud';
+            cloud.style.top = (Math.random() * 85) + 'vh';
+            cloud.style.width = (160 + Math.random() * 220) + 'px';
+            cloud.style.height = (60 + Math.random() * 70) + 'px';
+            cloud.style.animationDuration = (40 + Math.random() * 50) + 's'; // Aún más lentas
+            cloud.style.animationDelay = (i * -4) + 's';
+            document.body.appendChild(cloud);
+        }
+
+        for (let i = 0; i < 5; i++) {
+            const meteor = document.createElement('div');
+            meteor.className = 'meteor';
+            meteor.style.left = (Math.random() * 100) + 'vw';
+            meteor.style.animationDelay = (i * 1.2) + 's';
+            document.body.appendChild(meteor);
+        }
+
+        // --- 5. CAMBIO MANUAL CON 2 CLICS ---
+        let toggleClicks = 0;
+        let toggleTimer = null;
+        function handleThemeClick() {
+            toggleClicks++;
+            if (toggleTimer) clearTimeout(toggleTimer);
+            toggleTimer = setTimeout(() => { toggleClicks = 0; }, 600);
+
+            if (toggleClicks >= 2) {
+                toggleClicks = 0;
+                clearTimeout(toggleTimer);
+                const isDark = document.body.getAttribute('data-theme') === 'dark';
+                setTheme(isDark ? 'light' : 'dark');
+            }
+        }
+
+        // --- 6. INTERACCIÓN VIDEO ---
+        let clickCount = 0;
+        function handleDoorClick() {
+            clickCount++;
+            const statusText = document.getElementById('status-text');
+            if (clickCount === 1) statusText.innerHTML = "Noch 2-mal... ❤️";
+            else if (clickCount === 2) statusText.innerHTML = "Nur noch einmal... ✨";
+            else if (clickCount >= 3) {
+                document.getElementById('door').style.display = 'none';
+                document.getElementById('video-container').style.display = 'block';
+                document.getElementById('main-title').innerText = "Ich hab dich lieb ❤️";
+                document.getElementById('myVideo').play().catch(e => {});
+            }
+        }
+
+        // Iniciar con el tiempo actual
+        updateThemeBasedOnTime();
+    </script>
+</body>
+</html>
